@@ -51,7 +51,7 @@ The global and probabilistic models from this paper are not yet fully merged wit
 
 # Modularity
 The Neural-LAM code is designed to modularize the different components involved in training and evaluating neural weather prediction models.
-Models, graphs and data are stored separately and it should be possible to swap out individual components.
+Models, graph and data are stored separately and it should be possible to swap out individual components.
 Still, some restrictions are inevitable:
 
 * The graph used has to be compatible with what the model expects. E.g. a hierarchical model requires a hierarchical graph.
@@ -129,7 +129,7 @@ different aspects about the training and evaluation of the model.
 The path you provide to the neural-lam config (`config.yaml`) also sets the
 root directory relative to which all other paths are resolved, as in the parent
 directory of the config becomes the root directory. Both the datastore and
-graphs you generate are then stored in subdirectories of this root directory.
+graph you generate are then stored in subdirectories of this root directory.
 Exactly how and where a specific datastore expects its source data to be stored
 and where it stores its derived data is up to the implementation of the
 datastore.
@@ -141,7 +141,7 @@ assume you placed `config.yaml` in a folder called `data`):
 data/
 ├── config.yaml           - Configuration file for neural-lam
 ├── danra.datastore.yaml  - Configuration file for the datastore, referred to from config.yaml
-└── graphs/               - Directory containing graphs for training
+└── graph               - Directory containing graph for training
 ```
 
 And the content of `config.yaml` could in this case look like:
@@ -286,7 +286,7 @@ For research reproducibility, see the exact corresponding branch for each public
 
 A tiny subset of the MEPS data (named `meps_example`) is also available in `example_data.zip`, which can be downloaded from [here](https://drive.google.com/drive/folders/1N6ZT_mkfbdVloVsNs9T5YOrMtxd3jG-j?usp=sharing).
 Download the files and unzip in the neural-lam directory.
-Graphs used in the initial paper are also available for download at the same link (but can as easily be re-generated using `python -m neural_lam.create_graph`).
+graph used in the initial paper are also available for download at the same link (but can as easily be re-generated using `python -m neural_lam.create_graph`).
 Note that this subset is far too small to train any useful models, but all scripts can be run with it.
 It should thus be useful to make sure that your python environment is set up correctly and that all the code can be run without any issues.
 
@@ -392,13 +392,13 @@ python -m neural_lam.datastore.npyfilesmeps.compute_standardization_stats <path-
 ### Graph creation
 
 Run `python -m neural_lam.create_mesh` with suitable options to generate the graph you want to use (see `python neural_lam.create_mesh --help` for a list of options).
-The graphs used for the different models in the [paper](#graph-based-neural-weather-prediction-for-limited-area-modeling) can be created as:
+The graph used for the different models in the [paper](#graph-based-neural-weather-prediction-for-limited-area-modeling) can be created as:
 
 * **GC-LAM**: `python -m neural_lam.create_graph --config_path <neural-lam-config-path> --name multiscale`
 * **Hi-LAM**: `python -m neural_lam.create_graph --config_path <neural-lam-config-path> --name hierarchical --hierarchical` (also works for Hi-LAM-Parallel)
 * **L1-LAM**: `python -m neural_lam.create_graph --config_path <neural-lam-config-path> --name 1level --levels 1`
 
-The graph-related files are stored in a directory called `graphs`.
+The graph-related files are stored in a directory called `graph`.
 
 ## Logging your experiments
 
@@ -444,7 +444,7 @@ The implemented models are:
 ### Graph-LAM
 This is the basic graph-based LAM model.
 The encode-process-decode framework is used with a mesh graph in order to make one-step pedictions.
-This model class is used both for the L1-LAM and GC-LAM models from the [paper](#graph-based-neural-weather-prediction-for-limited-area-modeling), only with different graphs.
+This model class is used both for the L1-LAM and GC-LAM models from the [paper](#graph-based-neural-weather-prediction-for-limited-area-modeling), only with different graph.
 
 To train 1L-LAM use
 ```
@@ -525,10 +525,10 @@ Model classes, including abstract base classes, are located in `neural_lam/model
 Notebooks for visualization and analysis are located in `docs`.
 
 ## Format of graph directory
-The `graphs` directory contains generated graph structures that can be used by different graph-based models.
+The `graph` directory contains generated graph structures that can be used by different graph-based models.
 The structure is shown with examples below:
 ```
-graphs
+graph
 ├── graph1                                  - Directory with a graph definition
 │   ├── m2m_edge_index.pt                   - Edges in mesh graph (neural_lam.create_mesh)
 │   ├── g2m_edge_index.pt                   - Edges from grid to mesh (neural_lam.create_mesh)
@@ -551,11 +551,11 @@ In particular, the files
 │   ├── mesh_features.pt                    - Static features of mesh nodes (neural_lam.create_mesh)
 ```
 all contain lists of length `L`, for a hierarchical mesh graph with `L` layers.
-For non-hierarchical graphs `L == 1` and these are all just singly-entry lists.
+For non-hierarchical graph `L == 1` and these are all just singly-entry lists.
 Each entry in the list contains the corresponding edge set or features of that level.
 Note that the first level (index 0 in these lists) corresponds to the lowest level in the hierarchy.
 
-In addition, hierarchical mesh graphs (`L > 1`) feature a few additional files with static data:
+In addition, hierarchical mesh graph (`L > 1`) feature a few additional files with static data:
 ```
 ├── graph1
 │   ├── ...
